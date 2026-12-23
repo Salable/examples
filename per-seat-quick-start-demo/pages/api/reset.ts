@@ -1,7 +1,7 @@
 import type {
-  BatchReceiptActionsResponseSchema_data,
-  BatchSubscriptionActionsResponseSchema_data,
-  BatchSubscriptionActionsResponseSchema_data_results,
+  ReceiptBatchActionResult,
+  SubscriptionBatchActionResult,
+  SubscriptionBatchActionItem,
 } from '@salable/sdk/dist/sdk/models'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { GRANTEE_IDS, TEAM_OWNER, USERS } from '@/lib/constants'
@@ -19,10 +19,7 @@ type Deleted = {
   grantees: number
 }
 type BatchResult = Required<
-  Pick<
-    BatchSubscriptionActionsResponseSchema_data_results,
-    'id' | 'status' | 'reason'
-  >
+  Pick<SubscriptionBatchActionItem, 'id' | 'status' | 'reason'>
 >
 
 export default async function handler(
@@ -66,8 +63,8 @@ async function POST(
 
   function record(
     response:
-      | BatchSubscriptionActionsResponseSchema_data
-      | BatchReceiptActionsResponseSchema_data
+      | SubscriptionBatchActionResult
+      | ReceiptBatchActionResult
       | undefined
       | null
   ) {

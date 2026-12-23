@@ -34,20 +34,3 @@ export function isSalableError(err: unknown): err is ErrorResponseBody {
     typeof err.responseStatusCode === 'number'
   )
 }
-
-/**
- * Some enum fields (a usage record's `status`, a line item's `type`) are typed
- * by the SDK as kiota untyped nodes, which arrive either as the plain string
- * or as an object wrapping it. Read the string without depending on kiota's
- * helpers.
- */
-export function untypedString(node: unknown): string | null {
-  let value = node
-  if (value && typeof value === 'object') {
-    value =
-      'getValue' in value && typeof value.getValue === 'function'
-        ? value.getValue()
-        : (value as { value?: unknown }).value
-  }
-  return typeof value === 'string' ? value : null
-}

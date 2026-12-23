@@ -30,7 +30,7 @@ async function POST(
   }
 
   try {
-    await getSalable().api.subscriptions.byId(parsed.data.id).cancel.post()
+    await getSalable().api.subscriptions.byId(parsed.data.id).cancel.post({})
     return res.status(200).json({ message: 'Subscription cancelled' })
   } catch (err) {
     if (isSalableError(err)) {

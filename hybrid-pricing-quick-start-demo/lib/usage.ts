@@ -1,8 +1,8 @@
 import { METER_SLUG } from './constants'
-import { getSalable, untypedString } from './salable'
+import { getSalable } from './salable'
 import type { UsageRecord, UsageRecordStatus, UsageSummary } from './types'
 
-const STATUSES = new Set<UsageRecordStatus>([
+const STATUSES: ReadonlySet<string> = new Set<UsageRecordStatus>([
   'recorded',
   'current',
   'final',
@@ -35,7 +35,7 @@ export async function getUsage(owner: string): Promise<UsageSummary> {
       ? [
           {
             id: r.id,
-            status: toStatus(r.status),
+            status: isStatus(r.status) ? r.status : null,
             count: r.count ?? 0,
             recordedAt: r.recordedAt ?? null,
             createdAt: r.createdAt ?? null,
@@ -51,9 +51,8 @@ export async function getUsage(owner: string): Promise<UsageSummary> {
   }
 }
 
-function toStatus(node: unknown): UsageRecordStatus | null {
-  const value = untypedString(node)
-  return value && STATUSES.has(value as UsageRecordStatus)
-    ? (value as UsageRecordStatus)
-    : null
+function isStatus(
+  value: string | null | undefined
+): value is UsageRecordStatus {
+  return STATUSES.has(value ?? '')
 }

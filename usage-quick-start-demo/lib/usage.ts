@@ -2,7 +2,7 @@ import { METER_SLUG, OWNER } from './constants'
 import { getSalable } from './salable'
 import type { UsageRecord, UsageRecordStatus, UsageSummary } from './types'
 
-const STATUSES = new Set<UsageRecordStatus>([
+const STATUSES: ReadonlySet<string> = new Set<UsageRecordStatus>([
   'recorded',
   'current',
   'final',
@@ -33,7 +33,7 @@ export async function getUsage(): Promise<UsageSummary> {
       ? [
           {
             id: r.id,
-            status: toStatus(r.status),
+            status: isStatus(r.status) ? r.status : null,
             count: r.count ?? 0,
             recordedAt: r.recordedAt ?? null,
             createdAt: r.createdAt ?? null,
@@ -49,20 +49,8 @@ export async function getUsage(): Promise<UsageSummary> {
   }
 }
 
-/**
- * The SDK types `status` as a kiota untyped node, which arrives either as the
- * plain string or as an object wrapping it. Read it without depending on
- * kiota's helpers.
- */
-function toStatus(node: unknown): UsageRecordStatus | null {
-  let value = node
-  if (value && typeof value === 'object') {
-    value =
-      'getValue' in value && typeof value.getValue === 'function'
-        ? value.getValue()
-        : (value as { value?: unknown }).value
-  }
-  return typeof value === 'string' && STATUSES.has(value as UsageRecordStatus)
-    ? (value as UsageRecordStatus)
-    : null
+function isStatus(
+  value: string | null | undefined
+): value is UsageRecordStatus {
+  return STATUSES.has(value ?? '')
 }

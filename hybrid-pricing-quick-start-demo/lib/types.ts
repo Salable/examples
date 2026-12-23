@@ -1,11 +1,11 @@
 import type {
-  CheckEntitlementsSchema_data_entitlements,
-  GetGroupDetailSchema_data_memberships_data,
-  GetSubscriptionInvoicesSchema_data,
-  GetSubscriptionListSchema_data,
-  GetTokenBalanceListSchema_data,
-  GetTokenBalanceListSchema_data_records,
-  GetUsageListSchema_data,
+  CheckedEntitlement,
+  MembershipWithGrantee,
+  Invoice as SalableInvoice,
+  SubscriptionListItem,
+  TokenBalance as SalableTokenBalance,
+  TokenBalanceRecord,
+  UsageRecord as SalableUsageRecord,
 } from '@salable/sdk/dist/sdk/models'
 import type { z } from 'zod'
 import type { apiErrorSchema } from './schemas'
@@ -20,18 +20,13 @@ import type { apiErrorSchema } from './schemas'
 export type EntitlementType = 'entitlement' | 'meter' | 'token'
 
 export type Entitlement = Omit<
-  Required<
-    Pick<
-      CheckEntitlementsSchema_data_entitlements,
-      'value' | 'type' | 'expiryDate'
-    >
-  >,
+  Required<Pick<CheckedEntitlement, 'value' | 'type' | 'expiryDate'>>,
   'type'
 > & { type: EntitlementType | null }
 
 export type Subscription = Required<
   Pick<
-    GetSubscriptionListSchema_data,
+    SubscriptionListItem,
     | 'status'
     | 'startDate'
     | 'cancelAtPeriodEnd'
@@ -40,7 +35,7 @@ export type Subscription = Required<
     | 'ownerId'
   >
 > & {
-  id: NonNullable<GetSubscriptionListSchema_data['id']>
+  id: NonNullable<SubscriptionListItem['id']>
   /** The group the subscription's plan grants access to. Salable creates it at checkout. */
   groupId: string | null
 }
@@ -55,7 +50,7 @@ export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'uncollectible' | 'void'
  */
 export type Invoice = Required<
   Pick<
-    GetSubscriptionInvoicesSchema_data,
+    SalableInvoice,
     | 'number'
     | 'created'
     | 'periodStart'
@@ -83,9 +78,7 @@ export type TeamMember = {
   granteeId: string
   name: string | null
   /** When the membership was created. */
-  joinedAt: NonNullable<
-    GetGroupDetailSchema_data_memberships_data['createdAt']
-  > | null
+  joinedAt: NonNullable<MembershipWithGrantee['createdAt']> | null
 }
 
 /** The group behind the live Team subscription, with its members and seats. */
@@ -119,11 +112,11 @@ export type TeamView = {
 export type UsageRecordStatus = 'recorded' | 'current' | 'final' | 'overage'
 
 export type UsageRecord = Required<
-  Pick<GetUsageListSchema_data, 'recordedAt' | 'createdAt' | 'updatedAt'>
+  Pick<SalableUsageRecord, 'recordedAt' | 'createdAt' | 'updatedAt'>
 > & {
-  id: NonNullable<GetUsageListSchema_data['id']>
-  count: NonNullable<GetUsageListSchema_data['count']>
-  // The SDK types `status` as an untyped node; `lib/usage.ts` narrows it.
+  id: NonNullable<SalableUsageRecord['id']>
+  count: NonNullable<SalableUsageRecord['count']>
+  // The SDK types `status` as a plain string; `lib/usage.ts` narrows it.
   status: UsageRecordStatus | null
 }
 
@@ -135,14 +128,11 @@ export type UsageSummary = {
 }
 
 export type TokenRecord = Required<
-  Pick<
-    GetTokenBalanceListSchema_data_records,
-    'recordId' | 'remaining' | 'expiresAt' | 'source'
-  >
+  Pick<TokenBalanceRecord, 'recordId' | 'remaining' | 'expiresAt' | 'source'>
 >
 
 export type TokenBalance = {
-  balance: NonNullable<GetTokenBalanceListSchema_data['balance']>
+  balance: NonNullable<SalableTokenBalance['balance']>
   records: TokenRecord[]
 }
 

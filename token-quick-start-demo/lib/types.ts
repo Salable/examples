@@ -1,9 +1,9 @@
 import type {
-  CheckEntitlementsSchema_data_entitlements,
-  GetSubscriptionInvoicesSchema_data,
-  GetSubscriptionListSchema_data,
-  GetTokenBalanceListSchema_data,
-  GetTokenBalanceListSchema_data_records,
+  CheckedEntitlement,
+  Invoice as SalableInvoice,
+  SubscriptionListItem,
+  TokenBalance as SalableTokenBalance,
+  TokenBalanceRecord,
 } from '@salable/sdk/dist/sdk/models'
 import type { z } from 'zod'
 import type { apiErrorSchema } from './schemas'
@@ -18,18 +18,13 @@ import type { apiErrorSchema } from './schemas'
 export type EntitlementType = 'entitlement' | 'meter' | 'token'
 
 export type Entitlement = Omit<
-  Required<
-    Pick<
-      CheckEntitlementsSchema_data_entitlements,
-      'value' | 'type' | 'expiryDate'
-    >
-  >,
+  Required<Pick<CheckedEntitlement, 'value' | 'type' | 'expiryDate'>>,
   'type'
 > & { type: EntitlementType | null }
 
 export type Subscription = Required<
   Pick<
-    GetSubscriptionListSchema_data,
+    SubscriptionListItem,
     | 'status'
     | 'startDate'
     | 'cancelAtPeriodEnd'
@@ -37,7 +32,7 @@ export type Subscription = Required<
     | 'isPerpetual'
     | 'ownerId'
   >
-> & { id: NonNullable<GetSubscriptionListSchema_data['id']> }
+> & { id: NonNullable<SubscriptionListItem['id']> }
 
 /** Stripe's invoice statuses, as returned by the subscription invoices endpoint. */
 export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'uncollectible' | 'void'
@@ -49,7 +44,7 @@ export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'uncollectible' | 'void'
  */
 export type Invoice = Required<
   Pick<
-    GetSubscriptionInvoicesSchema_data,
+    SalableInvoice,
     | 'number'
     | 'created'
     | 'periodStart'
@@ -63,14 +58,11 @@ export type Invoice = Required<
 > & { id: string; status: InvoiceStatus | null; upcoming: boolean }
 
 export type TokenRecord = Required<
-  Pick<
-    GetTokenBalanceListSchema_data_records,
-    'recordId' | 'remaining' | 'expiresAt' | 'source'
-  >
+  Pick<TokenBalanceRecord, 'recordId' | 'remaining' | 'expiresAt' | 'source'>
 >
 
 export type TokenBalance = {
-  balance: NonNullable<GetTokenBalanceListSchema_data['balance']>
+  balance: NonNullable<SalableTokenBalance['balance']>
   records: TokenRecord[]
 }
 
